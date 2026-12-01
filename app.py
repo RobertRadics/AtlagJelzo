@@ -62,3 +62,18 @@ def api_predict():
 @app.get('/results/<path:filename>')
 def results_file(filename: str):
     return send_from_directory(RESULTS_DIR, filename)
+
+def _open_browser() -> None:
+    time.sleep(1.2)
+    webbrowser.open(URL)
+
+def main() -> None:
+    print('=' * 50)
+    print('Tanulmányi eredmények – grafikus app')
+    print(f'Böngésző: {URL}')
+    print('kilépés: Ctrl+C')
+    print('=' * 50)
+    threading.Thread(target=_open_browser, daemon=True).start()
+    app.run(host=HOST, port=PORT, debug=False, use_reloader=False)
+if __name__ == '__main__':
+    main()
