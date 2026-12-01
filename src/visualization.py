@@ -44,3 +44,41 @@ def plot_target_distributions(df: pd.DataFrame, out: Path) -> None:
     axes[1].set_ylabel('Hallgatók száma')
     axes[1].tick_params(axis='x', rotation=15)
     _save(fig, out)
+    
+    def plot_regression_comparison(reg_results: Dict[str, Any], out: Path) -> None:
+    names = [k for k in reg_results if not k.startswith('_')]
+    labels = [hu_model(n) for n in names]
+    r2 = [reg_results[n]['metrics']['r2'] for n in names]
+    mae = [reg_results[n]['metrics']['mae'] for n in names]
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.2))
+    sns.barplot(x=labels, y=r2, ax=axes[0], color='#0f766e')
+    axes[0].set_title('Magyarázóerő (minél közelebb 1-hez, annál jobb)')
+    axes[0].set_ylabel('Magyarázóerő')
+    axes[0].tick_params(axis='x', rotation=18)
+    axes[0].set_ylim(0, 1)
+    sns.barplot(x=labels, y=mae, ax=axes[1], color='#e85d4c')
+    axes[1].set_title('Átlagos hibája a tippnek (minél kisebb, annál jobb)')
+    axes[1].set_ylabel('Átlagos hiba')
+    axes[1].tick_params(axis='x', rotation=18)
+    _save(fig, out)
+
+def plot_predicted_vs_actual(y_true, y_pred, model_name: str, out: Path) -> None:
+    fig, ax = plt.subplots(figsize=(6.2, 6.2))
+    ax.scatter(y_true, y_pred, alpha=0.45, edgecolor='none', color='#0f766e')
+    lims = [min(y_true.min(), y_pred.min()), max(y_true.max(), y_pred.max())]
+    ax.plot(lims, lims, '--', color='#e85d4c', linewidth=1.6, label='Tökéletes tipp vonala')
+    ax.set_xlabel('Tényleges átlag')
+    ax.set_ylabel('Modell által tippelt átlag')
+    ax.set_title(f'Mennyire találja el a modell?\n({hu_model(model_name)})')
+    ax.legend(loc='upper left')
+    _save(fig, out)
+
+def plot_feature_importance(importance: Dict[str, float], title: str, out: Path, top_n: int=10) -> None:
+    items = sorted(importance.items(), key=lambda x: abs(x[1]), reverse=True)[:top_n]
+    labels = [hu_feature(i[0]) for i in items][::-1]
+    values = [i[1] for i in items][::-1]
+    fig, ax = plt.subplots(figsize=(8.5, 5.2))
+    ax.barh(labels, values, color='#0f766e')
+    ax.set_title(title)
+    ax.set_xlabel('Hatás erőssége')
+    _save(fig, out)
