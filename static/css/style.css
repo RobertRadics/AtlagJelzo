@@ -1,0 +1,204 @@
+:root {
+  --bg: #12161a;
+  --bg-2: #1a2128;
+  --panel: #222b33;
+  --panel-2: #2a343e;
+  --ink: #edf2f4;
+  --muted: #9aa8b3;
+  --teal: #3db8a8;
+  --teal-deep: #2a8f83;
+  --coral: #e0715e;
+  --line: rgba(237, 242, 244, 0.1);
+  --shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+  --radius: 16px;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Source Sans 3", "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: var(--font-body);
+  background:
+    radial-gradient(900px 420px at 8% -5%, rgba(61, 184, 168, 0.16), transparent 60%),
+    radial-gradient(700px 380px at 95% 0%, rgba(224, 113, 94, 0.12), transparent 55%),
+    linear-gradient(180deg, #0f1317 0%, #151b21 50%, #10151a 100%);
+}
+
+.shell {
+  width: min(1100px, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 1.4rem 0 3rem;
+}
+
+.hero {
+  display: grid;
+  gap: 0.7rem;
+  padding: 1rem 0 0.6rem;
+  animation: rise 0.5s ease both;
+}
+
+.kicker {
+  margin: 0;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--teal);
+  font-weight: 700;
+}
+
+.brand {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.1rem, 5vw, 3.25rem);
+  line-height: 1.02;
+  margin: 0;
+  color: var(--ink);
+  max-width: 11ch;
+}
+
+.lead {
+  margin: 0;
+  max-width: 40rem;
+  color: var(--muted);
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.32rem 0.7rem;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 999px;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.badge strong { color: var(--ink); }
+
+.nav {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  margin: 1.1rem 0 1rem;
+  padding: 0.3rem;
+  width: fit-content;
+  max-width: 100%;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.nav-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 700;
+  padding: 0.62rem 0.95rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.nav-btn:hover { color: var(--ink); }
+
+.nav-btn.active {
+  background: var(--teal);
+  color: #0b1412;
+}
+
+.panel { display: none; animation: rise 0.3s ease both; }
+.panel.active { display: block; }
+
+.surface {
+  background: linear-gradient(180deg, rgba(34, 43, 51, 0.95), rgba(26, 33, 40, 0.95));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.25rem 1.3rem 1.4rem;
+  border-left: 4px solid var(--teal);
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  margin: 0 0 0.35rem;
+}
+
+.section-text {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  line-height: 1.5;
+  max-width: 46rem;
+}
+
+.subhead {
+  margin: 0.2rem 0 0.65rem;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.dataset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.dataset-card {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.85rem 0.9rem;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.dataset-card input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dataset-card strong {
+  color: var(--ink);
+  font-size: 0.98rem;
+}
+
+.dataset-card span {
+  font-size: 0.86rem;
+  line-height: 1.35;
+}
+
+.dataset-card em {
+  font-style: normal;
+  font-size: 0.75rem;
+  color: var(--teal);
+}
+
+.dataset-card:hover,
+.dataset-card.active {
+  border-color: rgba(61, 184, 168, 0.45);
+  background: rgba(61, 184, 168, 0.1);
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 1rem;
+}
