@@ -198,3 +198,44 @@ def _save_analysis_outputs(
     with (RESULTS_DIR / 'osszefoglalo.json').open('w', encoding='utf-8') as f:
         json.dump(summary, f, ensure_ascii=False, indent=2)
     return charts, summary
+
+def run_full_analysis(dataset_id: str | None = None) -> Dict[str, Any]:
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    MODELS_DIR.mkdir(parents=True, exist_ok=True)
+
+    df, meta = load_dataset(dataset_id or DEFAULT_DATASET_ID)
+    logs: list[str] = []
+    logs.append(f"1) Adathalmaz: {meta['title']} ({meta['file']})")
+    logs.append(f'   Betöltve: {len(df)} hallgató')
+    logs.append(
+        f"   Ebből dolgozik {df['dolgozik'].mean():.0%}, "
+        f"duális {df['dualis'].mean():.0%}, "
+        f"és {df['munka_vesz_ido_tanulastol'].mean():.0%} esetben a munka elveszi a tanulást."
+    )
+
+    corr_summary = _run_correlation_step(df, logs)
+    reg_data, reg_results, best_reg = _run_regression_step(df, logs)
+    clf_data, clf_results, best_clf = _run_classification_step(df, logs)
+    cluster_results = _run_clustering_step(df, logs)
+    work_summary = _run_work_summary_step(df, logs)
+    charts, summary = _save_analysis_outputs(
+        meta,
+        df,
+        corr_summary,
+        reg_data,
+        reg_results,
+        best_reg,
+        clf_data,
+        clf_results,
+        best_clf,
+        cluster_results,
+        work_summary,
+    )
+    return {'summary': summary, 'logs': logs, 'df': df, 'charts': charts}
+
+def load_predictors() -> Optional[Dict[str, Any]]:
+    reg_path = MODELS_DIR / 'regression.joblib'
+    clf_path = MODELS_DIR / 'classification.joblib'
+    if not reg_path.exists() or not clf_path.exists():
+        return None
+    return {'regression': joblib.load(reg_path), 'classification': joblib.load(clf_path)}
