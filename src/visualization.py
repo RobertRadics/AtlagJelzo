@@ -118,3 +118,36 @@ def plot_confusion_and_roc(y_true, y_pred, y_proba, model_name: str, out_cm: Pat
         ax.set_xlabel('Téves riasztás aránya')
         ax.set_ylabel('Helyesen felismert veszély aránya')
         _save(fig, out_roc)
+        
+def plot_elbow_silhouette(search: Dict[str, Any], out: Path) -> None:
+    fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.2))
+    axes[0].plot(search['ks'], search['inertias'], marker='o', color='#0f766e')
+    axes[0].set_title('Könyökmódszer – hol törik meg a görbe?')
+    axes[0].set_xlabel('Csoportok száma')
+    axes[0].set_ylabel('Belső szóródás')
+    axes[1].plot(search['ks'], search['silhouettes'], marker='o', color='#e85d4c')
+    axes[1].set_title('Mennyire válnak szét a csoportok?')
+    axes[1].set_xlabel('Csoportok száma')
+    axes[1].set_ylabel('Elkülönülés mértéke')
+    axes[1].axvline(search['best_k'], color='#4d6170', linestyle='--', label=f"Választott: {search['best_k']} csoport")
+    axes[1].legend()
+    _save(fig, out)
+
+def plot_clusters_pca(coords: np.ndarray, labels: np.ndarray, out: Path) -> None:
+    fig, ax = plt.subplots(figsize=(7.2, 5.2))
+    scatter = ax.scatter(coords[:, 0], coords[:, 1], c=labels, cmap='tab10', alpha=0.7, edgecolor='none')
+    legend = ax.legend(*scatter.legend_elements(), title='Csoport')
+    ax.add_artist(legend)
+    ax.set_xlabel('1. tömörített dimenzió')
+    ax.set_ylabel('2. tömörített dimenzió')
+    ax.set_title('Hallgatói csoportok – kik hasonlítanak egymásra?')
+    _save(fig, out)
+
+def plot_study_hours_vs_avg(df: pd.DataFrame, out: Path) -> None:
+    fig, ax = plt.subplots(figsize=(7.2, 5.2))
+    sns.scatterplot(data=df, x='tanulasi_orak_hetente', y='atlag', hue='jelenleti_arany', palette='viridis', alpha=0.72, ax=ax)
+    ax.set_title('Több tanulás + jobb jelenlét → általában jobb átlag')
+    ax.set_xlabel('Tanulási órák hetente')
+    ax.set_ylabel('Tanulmányi átlag')
+    ax.legend(title='Jelenléti arány')
+    _save(fig, out)
