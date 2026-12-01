@@ -71,3 +71,44 @@ def _run_regression_step(df: pd.DataFrame, logs: list[str]):
             RESULTS_DIR / '06_regresszio_feature_importance.png',
         )
     return reg_data, reg_results, best_reg
+
+def _run_classification_step(df: pd.DataFrame, logs: list[str]):
+    clf_data = preprocessing.prepare_classification(df)
+    clf_results = classification.train_and_evaluate(clf_data)
+    best_clf = clf_results['_best']['name']
+    logs.append(
+        f"4) Bukásveszély felismerése: legjobb a {hu_model(best_clf)} "
+        f"(F1: {clf_results['_best']['f1']:.2f})"
+    )
+    visualization.plot_classification_comparison(clf_results, RESULTS_DIR / '07_osztalyozas_osszehasonlitas.png')
+    visualization.plot_confusion_and_roc(
+        clf_data.y_test,
+        clf_results[best_clf]['predictions'],
+        clf_results[best_clf]['probabilities'],
+        best_clf,
+        RESULTS_DIR / '08_confusion_matrix.png',
+        RESULTS_DIR / '09_roc_gorbe.png',
+    )
+    if clf_results[best_clf]['feature_importance']:
+        visualization.plot_feature_importance(
+            clf_results[best_clf]['feature_importance'],
+            f'Mi jelzi leginkább a bukásveszélyt?\n({hu_model(best_clf)})',
+            RESULTS_DIR / '10_osztalyozas_feature_importance.png',
+        )
+    return clf_data, clf_results, best_clf
+
+
+def _run_clustering_step(df: pd.DataFrame, logs: list[str]) -> Dict[str, Any]:
+    cluster_results = clustering.run_clustering(df)
+    logs.append(
+        f"5) Hallgatói csoportok: {cluster_results['k']} csoport "
+        f"(elkülönülés: {cluster_results['silhouette']:.2f})"
+    )
+    visualization.plot_elbow_silhouette(cluster_results['search'], RESULTS_DIR / '11_klaszter_k_valasztas.png')
+    visualization.plot_clusters_pca(
+        cluster_results['pca_coords'],
+        cluster_results['labels'],
+        RESULTS_DIR / '12_klaszterek_pca.png',
+    )
+    cluster_results['cluster_summary'].to_csv(RESULTS_DIR / 'klaszter_profilok.csv', encoding='utf-8')
+    return cluster_results
