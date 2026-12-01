@@ -151,3 +151,42 @@ def plot_study_hours_vs_avg(df: pd.DataFrame, out: Path) -> None:
     ax.set_ylabel('Tanulmányi átlag')
     ax.legend(title='Jelenléti arány')
     _save(fig, out)
+    
+def _munka_csoport(df: pd.DataFrame) -> pd.Series:
+    return np.where(df['dolgozik'] == 0, 'Nem dolgozik', np.where(df['dualis'] == 1, 'Duális', 'Dolgozik, nem duális'))
+
+def plot_work_dual_analysis(df: pd.DataFrame, out: Path) -> None:
+    plot_df = df.copy()
+    plot_df['munka_csoport'] = _munka_csoport(plot_df)
+    order = ['Nem dolgozik', 'Duális', 'Dolgozik, nem duális']
+    fig, axes = plt.subplots(1, 2, figsize=(12.2, 4.6))
+    sns.boxplot(data=plot_df, x='munka_csoport', y='atlag', order=order, ax=axes[0], color='#0f766e')
+    axes[0].set_title('Melyik csoportnak jobb az átlaga?')
+    axes[0].set_xlabel('')
+    axes[0].set_ylabel('Tanulmányi átlag')
+    axes[0].tick_params(axis='x', rotation=12)
+    sns.boxplot(data=plot_df, x='munka_csoport', y='tanulasi_orak_hetente', order=order, ax=axes[1], color='#f0b429')
+    axes[1].set_title('Elveszi-e a munka a tanulási időt?')
+    axes[1].set_xlabel('')
+    axes[1].set_ylabel('Tanulási órák / hét')
+    axes[1].tick_params(axis='x', rotation=12)
+    _save(fig, out)
+
+def plot_attendance_by_dual(df: pd.DataFrame, out: Path) -> None:
+    plot_df = df.copy()
+    plot_df['munka_csoport'] = _munka_csoport(plot_df)
+    order = ['Nem dolgozik', 'Duális', 'Dolgozik, nem duális']
+    fig, axes = plt.subplots(1, 2, figsize=(12.2, 4.6))
+    sns.boxplot(data=plot_df, x='munka_csoport', y='jelenleti_arany', order=order, ax=axes[0], color='#3d8bfd')
+    axes[0].set_title('Jelenlét – duálisnál kötelező az előadás')
+    axes[0].set_xlabel('')
+    axes[0].set_ylabel('Jelenléti arány')
+    axes[0].tick_params(axis='x', rotation=12)
+    rates = plot_df.groupby('munka_csoport')['bukas_veszely'].mean().reindex(order).fillna(0)
+    sns.barplot(x=rates.index, y=rates.values, ax=axes[1], color='#e85d4c')
+    axes[1].set_title('Bukásveszély aránya csoportonként')
+    axes[1].set_ylabel('Arány (0–1)')
+    axes[1].set_xlabel('')
+    axes[1].tick_params(axis='x', rotation=12)
+    axes[1].set_ylim(0, 1)
+    _save(fig, out)
