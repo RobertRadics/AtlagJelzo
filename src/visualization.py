@@ -45,7 +45,7 @@ def plot_target_distributions(df: pd.DataFrame, out: Path) -> None:
     axes[1].tick_params(axis='x', rotation=15)
     _save(fig, out)
     
-    def plot_regression_comparison(reg_results: Dict[str, Any], out: Path) -> None:
+def plot_regression_comparison(reg_results: Dict[str, Any], out: Path) -> None:
     names = [k for k in reg_results if not k.startswith('_')]
     labels = [hu_model(n) for n in names]
     r2 = [reg_results[n]['metrics']['r2'] for n in names]
@@ -82,3 +82,39 @@ def plot_feature_importance(importance: Dict[str, float], title: str, out: Path,
     ax.set_title(title)
     ax.set_xlabel('Hatás erőssége')
     _save(fig, out)
+    
+def plot_classification_comparison(clf_results: Dict[str, Any], out: Path) -> None:
+    names = [k for k in clf_results if not k.startswith('_')]
+    labels = [hu_model(n) for n in names]
+    f1 = [clf_results[n]['metrics']['f1'] for n in names]
+    acc = [clf_results[n]['metrics']['accuracy'] for n in names]
+    auc = [clf_results[n]['metrics']['roc_auc'] for n in names]
+    fig, axes = plt.subplots(1, 3, figsize=(13.5, 4.2))
+    sns.barplot(x=labels, y=acc, ax=axes[0], color='#0f766e')
+    axes[0].set_title('Pontosság')
+    axes[0].tick_params(axis='x', rotation=18)
+    axes[0].set_ylim(0, 1)
+    sns.barplot(x=labels, y=f1, ax=axes[1], color='#f0b429')
+    axes[1].set_title('F1-érték (egyensúly)')
+    axes[1].tick_params(axis='x', rotation=18)
+    axes[1].set_ylim(0, 1)
+    sns.barplot(x=labels, y=auc, ax=axes[2], color='#e85d4c')
+    axes[2].set_title('Elkülönítő képesség')
+    axes[2].tick_params(axis='x', rotation=18)
+    axes[2].set_ylim(0, 1)
+    _save(fig, out)
+
+def plot_confusion_and_roc(y_true, y_pred, y_proba, model_name: str, out_cm: Path, out_roc: Path) -> None:
+    fig, ax = plt.subplots(figsize=(5.4, 4.6))
+    ConfusionMatrixDisplay.from_predictions(y_true, y_pred, display_labels=['Nincs veszély', 'Bukásveszély'], ax=ax, colorbar=False)
+    ax.set_title(f'Hol találja el / téveszti el a modellt?\n({hu_model(model_name)})')
+    ax.set_xlabel('Modell tippje')
+    ax.set_ylabel('Valóság')
+    _save(fig, out_cm)
+    if y_proba is not None:
+        fig, ax = plt.subplots(figsize=(5.4, 4.6))
+        RocCurveDisplay.from_predictions(y_true, y_proba, ax=ax, name='Modell')
+        ax.set_title(f'Mennyire választja szét a veszélyes eseteket?\n({hu_model(model_name)})')
+        ax.set_xlabel('Téves riasztás aránya')
+        ax.set_ylabel('Helyesen felismert veszély aránya')
+        _save(fig, out_roc)
