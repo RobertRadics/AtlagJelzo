@@ -9,4 +9,168 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
 </head>
+<body>
+  <div class="shell">
+    <header class="hero">
+      <p class="kicker">Hallgatói teljesítmény</p>
+      <h1 class="brand">Tanulmányi eredmények</h1>
+    </header>
+
+    <nav class="nav" aria-label="Nézetek">
+      <button class="nav-btn active" data-panel="analyze">1. Elemzés</button>
+      <button class="nav-btn" data-panel="charts">2. Ábrák</button>
+      <button class="nav-btn" data-panel="predict">3. Előrejelzés</button>
+    </nav>
+
+    <section id="panel-analyze" class="panel active">
+      <div class="surface">
+        <h2 class="section-title">Indítsd el az elemzést</h2>
+        <p class="section-text">
+          Betanítja a modelleket, elkészíti az ábrákat, és magyarul elmondja a lényeget.
+        </p>
+
+        <div class="steps">
+          <div class="step"><span>1</span>Adatok</div>
+          <div class="step"><span>2</span>Összefüggések</div>
+          <div class="step"><span>3</span>Átlag</div>
+          <div class="step"><span>4</span>Bukásveszély</div>
+          <div class="step"><span>5</span>Csoportok</div>
+        </div>
+
+        <h3 class="subhead">Válassz adathalmazt</h3>
+        <div class="dataset-grid" id="dataset-grid">
+          {% for d in datasets %}
+          <label class="dataset-card {% if loop.first %}active{% endif %}">
+            <input type="radio" name="dataset_id" value="{{ d.id }}" {% if loop.first %}checked{% endif %} />
+            <strong>{{ d.title }}</strong>
+            <span>{{ d.blurb }}</span>
+            <em>{{ d.file }}{% if d.rows %} · {{ d.rows }} sor{% endif %}</em>
+          </label>
+          {% endfor %}
+        </div>
+
+        <div class="row" style="margin-top: 1rem;">
+          <button class="btn btn-primary" id="run-analysis">Elemzés indítása</button>
+        </div>
+
+        <div class="stats" id="summary-stats" hidden></div>
+
+        <div class="story" id="story-box">
+          <h3>Mit talált a program?</h3>
+          <p id="log-intro">
+            Nyomd meg az <strong>Elemzés indítása</strong> gombot. Utána itt, közérthetően
+            olvashatod a lépéseket.
+          </p>
+          <ol class="story-list" id="log"></ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-charts" class="panel">
+      <div class="surface">
+        <h2 class="section-title">Ábrák egyszerűen</h2>
+        <p class="section-text">
+          Válassz egy témakört, aztán egy ábrát. Minden képhez van rövid magyarázat –
+          nem kell érteni a szakszavakat.
+        </p>
+
+        <div class="chart-filters" id="chart-filters"></div>
+
+        <div class="charts-layout">
+          <div class="chart-list" id="chart-list"></div>
+          <div class="chart-stage">
+            <div class="chart-caption">
+              <span class="tag" id="chart-tag">Ábra</span>
+              <h3 id="chart-title">Válassz egy ábrát</h3>
+              <p id="chart-blurb">Az elemzés után itt jelennek meg az ábrák és a magyarázatuk.</p>
+            </div>
+            <div class="chart-view" id="chart-view">
+              <div class="placeholder">Még nincs kiválasztott ábra.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-predict" class="panel">
+      <div class="surface">
+        <h2 class="section-title">Egy diák előrejelzése</h2>
+        <p class="section-text">
+          Add meg az adatokat, és nézd meg az előrejelzett átlagot, a bukásveszélyt
+          és a becsült stresszt.
+        </p>
+
+        <form id="predict-form" class="grid-form">
+          <div class="field">
+            <label for="szak">Szak</label>
+            <select id="szak" name="szak">
+              {% for szak in szakok %}
+              <option value="{{ szak }}">{{ szak }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label for="evfolyam">Évfolyam (1–3)</label>
+            <input id="evfolyam" name="evfolyam" type="number" min="1" max="3" value="2" required />
+          </div>
+          <div class="field">
+            <label for="tanulasi_orak_hetente">Tanulási órák / hét</label>
+            <input id="tanulasi_orak_hetente" type="number" step="0.1" min="0" value="14" required />
+          </div>
+          <div class="field">
+            <label for="jelenleti_arany">Jelenléti arány (0–1)</label>
+            <input id="jelenleti_arany" type="number" step="0.01" min="0" max="1" value="0.55" required />
+          </div>
+          <div class="field">
+            <label for="elozo_atlag">Előző átlag (1–5)</label>
+            <input id="elozo_atlag" type="number" step="0.01" min="1" max="5" value="3.40" required />
+          </div>
+          <div class="field">
+            <label for="alvas_orak">Alvás órák</label>
+            <input id="alvas_orak" type="number" step="0.1" min="0" max="12" value="7.0" required />
+          </div>
+          <div class="field">
+            <label for="extra_tevekenyseg">Extra tevékenység (0–3)</label>
+            <input id="extra_tevekenyseg" type="number" min="0" max="3" value="1" required />
+          </div>
+          <div class="field">
+            <label for="hazi_keszites_arany">Házi készítés arány (0–1)</label>
+            <input id="hazi_keszites_arany" type="number" step="0.01" min="0" max="1" value="0.75" required />
+          </div>
+        </form>
+        <p class="hint" id="stress-hint">
+          A stressz automatikusan számolódik. Nem duálisnál a jelenlét csak enyhén számít:
+          lehet keveset bejárni, és mégis átmenni, ha erős a tanulás / házi.
+        </p>
+
+        <div class="work-box">
+          <h3>Munka és duális</h3>
+          <div class="work-grid">
+            <label class="check"><input type="checkbox" id="dolgozik" /> Dolgozik</label>
+            <label class="check"><input type="checkbox" id="dualis" disabled /> Duális hallgató (előadás kötelező)</label>
+            <div class="field">
+              <label for="munkaorak_hetente">Munkaórák / hét</label>
+              <input id="munkaorak_hetente" type="number" step="0.1" min="0" value="0" disabled />
+            </div>
+            <label class="check"><input type="checkbox" id="munka_vesz_ido_tanulastol" disabled /> A munka elveszi a tanulási időt</label>
+          </div>
+          <p class="hint">
+            Duálisnál kötelező az előadás. Nem duális dolgozónál a munka gyakran elveszi a tanulást.
+          </p>
+        </div>
+
+        <div class="row" style="margin-top: 1rem;">
+          <button class="btn btn-accent" id="run-predict" type="button">Előrejelzés</button>
+          <button class="btn btn-ghost" id="example-work" type="button">Példa: dolgozó, nem duális</button>
+          <button class="btn btn-ghost" id="example-dual" type="button">Példa: duális</button>
+        </div>
+
+        <div class="result" id="predict-result"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
 </html>
