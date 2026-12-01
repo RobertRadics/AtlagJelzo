@@ -250,3 +250,50 @@
       btn.disabled = false;
     }
   });
+
+  function setExample({ work, dual }) {
+    $("#szak").value = "Informatika";
+    $("#evfolyam").value = "2";
+    $("#elozo_atlag").value = "3.20";
+    $("#alvas_orak").value = "6.5";
+    $("#extra_tevekenyseg").value = "1";
+    $("#hazi_keszites_arany").value = "0.65";
+
+    dolgozik.checked = work;
+    syncWorkFields();
+    dualis.checked = dual;
+    syncWorkFields();
+
+    if (work && dual) {
+      $("#tanulasi_orak_hetente").value = "12";
+      jelenlet.value = "0.94";
+      munkaorak.value = "22";
+    } else if (work) {
+      $("#tanulasi_orak_hetente").value = "8";
+      jelenlet.value = "0.55";
+      munkaorak.value = "20";
+      munkaVesz.checked = true;
+    } else {
+      $("#tanulasi_orak_hetente").value = "15";
+      jelenlet.value = "0.75";
+    }
+  }
+
+  $("#example-work").addEventListener("click", () => setExample({ work: true, dual: false }));
+  $("#example-dual").addEventListener("click", () => setExample({ work: true, dual: true }));
+
+  $("#run-predict").addEventListener("click", async () => {
+    const payload = {
+      szak: $("#szak").value,
+      evfolyam: Number($("#evfolyam").value),
+      tanulasi_orak_hetente: Number($("#tanulasi_orak_hetente").value),
+      jelenleti_arany: Number($("#jelenleti_arany").value),
+      elozo_atlag: Number($("#elozo_atlag").value),
+      alvas_orak: Number($("#alvas_orak").value),
+      extra_tevekenyseg: Number($("#extra_tevekenyseg").value),
+      hazi_keszites_arany: Number($("#hazi_keszites_arany").value),
+      dolgozik: dolgozik.checked ? 1 : 0,
+      dualis: dualis.checked ? 1 : 0,
+      munkaorak_hetente: Number(munkaorak.value || 0),
+      munka_vesz_ido_tanulastol: munkaVesz.checked ? 1 : 0,
+    };
