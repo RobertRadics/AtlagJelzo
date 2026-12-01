@@ -239,3 +239,43 @@ def load_predictors() -> Optional[Dict[str, Any]]:
     if not reg_path.exists() or not clf_path.exists():
         return None
     return {'regression': joblib.load(reg_path), 'classification': joblib.load(clf_path)}
+
+def predict_student(values: dict) -> Dict[str, Any]:
+    models = load_predictors()
+    if models is None:
+        raise FileNotFoundError('Nincsenek betanított modellek. Először futtasd az elemzést.')
+    dolgozik = int(values.get('dolgozik', 0))
+    dualis = int(values.get('dualis', 0)) if dolgozik else 0
+    if not dolgozik:
+        values['munkaorak_hetente'] = 0
+        values['munka_vesz_ido_tanulastol'] = 0
+        dualis = 0
+    else:
+        if 'munka_vesz_ido_tanulastol' not in values or values['munka_vesz_ido_tanulastol'] is None:
+            values['munka_vesz_ido_tanulastol'] = 0 if dualis else 1
+        if dualis:
+            values['munka_vesz_ido_tanulastol'] = 0
+    values['dolgozik'] = dolgozik
+    values['dualis'] = dualis
+    values['eloadas_kotelezo'] = dualis
+    values['stressz_szint'] = estimate_stress(alvas_orak=float(values['alvas_orak']), munkaorak_hetente=float(values['munkaorak_hetente']), tanulasi_orak_hetente=float(values['tanulasi_orak_hetente']), munka_vesz_ido_tanulastol=int(values['munka_vesz_ido_tanulastol']), dualis=dualis, extra_tevekenyseg=float(values['extra_tevekenyseg']), hazi_keszites_arany=float(values['hazi_keszites_arany']), jelenleti_arany=float(values['jelenleti_arany']), elozo_atlag=float(values['elozo_atlag']), evfolyam=int(values['evfolyam']))
+    X = preprocessing.student_row_from_dict(values)
+    reg = models['regression']
+    clf = models['classification']
+    Xr = reg['preprocessor'].transform(X)
+    Xc = clf['preprocessor'].transform(X)
+    pred_atlag = float(reg['model'].predict(Xr)[0])
+    pred_bukas = int(clf['model'].predict(Xc)[0])
+    proba = None
+    if hasattr(clf['model'], 'predict_proba'):
+        proba = float(clf['model'].predict_proba(Xc)[0][1])
+    notes = [stress_explanation(values, float(values['stressz_szint']))]
+    if dualis:
+        notes.append('Duális hallgató: az előadásra bejárás kötelező – a jelenlét itt sokat számít.')
+    else:
+        notes.append('Nem duális: az előadás nem kötelező. Gyenge jelenléttel is lehet jó átlag, ha erős a tanulás és a házi készítés.')
+    if dolgozik and (not dualis):
+        notes.append('Dolgozik, nem duális: a munka elveheti a tanulási időt.')
+    elif not dolgozik:
+        notes.append('Nem dolgozik: nincs munkaórából adódó időveszteség.')
+    return {'predicted_atlag': round(pred_atlag, 2), 'bukas_veszely': pred_bukas, 'bukas_valoszinuseg': None if proba is None else round(proba, 3), 'regression_model': reg['name'], 'classification_model': clf['name'], 'stressz_szint': float(values['stressz_szint']), 'notes': notes, 'used_values': {'dolgozik': dolgozik, 'dualis': dualis, 'eloadas_kotelezo': dualis, 'munka_vesz_ido_tanulastol': int(values['munka_vesz_ido_tanulastol']), 'munkaorak_hetente': float(values['munkaorak_hetente']), 'stressz_szint': float(values['stressz_szint'])}}
