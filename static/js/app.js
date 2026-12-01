@@ -297,3 +297,44 @@
       munkaorak_hetente: Number(munkaorak.value || 0),
       munka_vesz_ido_tanulastol: munkaVesz.checked ? 1 : 0,
     };
+
+     try {
+      const res = await fetch("/api/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || "Előrejelzés sikertelen");
+
+      const p = data.prediction;
+      const riskClass = p.bukas_veszely ? "danger" : "ok";
+      const uv = p.used_values || {};
+      resultEl.className = "result visible";
+      resultEl.innerHTML = `
+        <h3>Eredmény</h3>
+        <div class="result-metrics">
+          <div class="metric"><span>Előrejelzett átlag</span><strong>${p.predicted_atlag}</strong></div>
+          <div class="metric ${riskClass}"><span>Bukásveszély</span><strong>${p.bukas_veszely ? "IGEN" : "nem"}</strong></div>
+          <div class="metric"><span>Bukás valószínűség</span><strong>${p.bukas_valoszinuseg ?? "–"}</strong></div>
+          <div class="metric"><span>Becsült stressz</span><strong>${p.stressz_szint ?? "–"}/10</strong></div>
+        </div>
+        <p class="hint" style="margin-top:0">
+          ${uv.dualis ? "Duális hallgató, kötelező előadás." : uv.dolgozik ? "Dolgozik, nem duális." : "Nem dolgozik."}
+          ${uv.munka_vesz_ido_tanulastol ? " A munka elveszi a tanulási időt." : ""}
+        </p>
+        <ul class="notes">${(p.notes || []).map((n) => `<li>${n}</li>`).join("")}</ul>
+      `;
+      toast("Előrejelzés kész");
+    } catch (err) {
+      resultEl.className = "result visible";
+      resultEl.innerHTML = `<h3>Hiba</h3><p class="hint">${err.message || err}</p>`;
+      toast("Hiba az előrejelzésnél");
+    }
+  });
+
+  syncWorkFields();
+  refreshStatus().catch(() => {
+    toast("Státusz nem elérhető");
+  });
+})();
