@@ -112,3 +112,89 @@ def _run_clustering_step(df: pd.DataFrame, logs: list[str]) -> Dict[str, Any]:
     )
     cluster_results['cluster_summary'].to_csv(RESULTS_DIR / 'klaszter_profilok.csv', encoding='utf-8')
     return cluster_results
+
+def _run_work_summary_step(df: pd.DataFrame, logs: list[str]) -> Dict[str, Any]:
+    work_summary = work_group_summary(df)
+    name_map = {
+        'nem_dolgozik': 'Nem dolgozik',
+        'dualis': 'Duális',
+        'dolgozik_nem_dualis': 'Dolgozik, nem duális',
+    }
+    logs.append('6) Munka / duális röviden:')
+    for key, stats in work_summary.items():
+        logs.append(
+            f"   • {name_map.get(key, key)}: {stats['n']} fő, "
+            f"átlag {stats['atlag_mean']:.2f}, "
+            f"tanulás {stats['tanulasi_orak_mean']:.1f} óra/hét, "
+            f"jelenlét {stats['jelenleti_arany_mean']:.0%}"
+        )
+    return work_summary
+
+
+def _save_analysis_outputs(
+    meta: dict,
+    df: pd.DataFrame,
+    corr_summary: Dict[str, Any],
+    reg_data,
+    reg_results,
+    best_reg: str,
+    clf_data,
+    clf_results,
+    best_clf: str,
+    cluster_results: Dict[str, Any],
+    work_summary: Dict[str, Any],
+) -> tuple[list, dict]:
+    available = {p.name for p in RESULTS_DIR.glob('*.png')}
+    charts = [c for c in CHART_CATALOG if c['file'] in available]
+    with (RESULTS_DIR / 'abra_katalogus.json').open('w', encoding='utf-8') as f:
+        json.dump(charts, f, ensure_ascii=False, indent=2)
+
+    joblib.dump(
+        {
+            'preprocessor': reg_data.preprocessor,
+            'model': reg_results[best_reg]['model'],
+            'name': best_reg,
+            'feature_names': reg_data.feature_names,
+        },
+        MODELS_DIR / 'regression.joblib',
+    )
+    joblib.dump(
+        {
+            'preprocessor': clf_data.preprocessor,
+            'model': clf_results[best_clf]['model'],
+            'name': best_clf,
+            'feature_names': clf_data.feature_names,
+        },
+        MODELS_DIR / 'classification.joblib',
+    )
+
+    summary = {
+        'dataset': meta,
+        'n_students': int(len(df)),
+        'work_dual_summary': work_summary,
+        'correlation_top_pearson': [
+            {'feature': n, 'feature_hu': hu_feature(n), 'r': v}
+            for n, v in corr_summary['top_pearson_atlag']
+        ],
+        'regression': {
+            name: reg_results[name]['metrics']
+            for name in reg_results
+            if not name.startswith('_')
+        },
+        'best_regression': {**reg_results['_best'], 'name_hu': hu_model(best_reg)},
+        'classification': {
+            name: clf_results[name]['metrics']
+            for name in clf_results
+            if not name.startswith('_')
+        },
+        'best_classification': {**clf_results['_best'], 'name_hu': hu_model(best_clf)},
+        'clustering': {
+            'k': cluster_results['k'],
+            'silhouette': cluster_results['silhouette'],
+            'counts': {str(k): int(v) for k, v in cluster_results['cluster_counts'].items()},
+        },
+        'charts': charts,
+    }
+    with (RESULTS_DIR / 'osszefoglalo.json').open('w', encoding='utf-8') as f:
+        json.dump(summary, f, ensure_ascii=False, indent=2)
+    return charts, summary
