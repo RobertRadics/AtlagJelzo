@@ -123,3 +123,52 @@
       chartFilters.appendChild(btn);
     });
   }
+
+  function renderChartList() {
+    const charts = filteredCharts();
+    chartList.innerHTML = "";
+
+    if (!allCharts.length) {
+      chartList.innerHTML = `<button class="chart-item" disabled><strong>Még nincsenek ábrák</strong><small>Először futtasd az elemzést.</small></button>`;
+      chartTag.textContent = "Ábra";
+      chartTitle.textContent = "Válassz egy ábrát";
+      chartBlurb.textContent = "Az elemzés után itt jelennek meg az ábrák és a magyarázatuk.";
+      chartView.innerHTML = `<div class="placeholder">Futtasd az elemzést az ábrákhoz.</div>`;
+      return;
+    }
+
+    if (!charts.length) {
+      chartList.innerHTML = `<button class="chart-item" disabled><strong>Üres témakör</strong><small>Válassz másik szűrőt.</small></button>`;
+      return;
+    }
+
+    let lastGroup = null;
+    charts.forEach((chart, idx) => {
+      if (chart.group && chart.group !== lastGroup && activeGroup === "Összes") {
+        const label = document.createElement("div");
+        label.className = "chart-group-label";
+        label.textContent = chart.group;
+        chartList.appendChild(label);
+        lastGroup = chart.group;
+      }
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const isActive = activeFile ? chart.file === activeFile : idx === 0;
+      btn.className = "chart-item" + (isActive ? " active" : "");
+      btn.innerHTML = `<strong>${chart.title}</strong><small>${chart.blurb || ""}</small>`;
+      btn.addEventListener("click", () => {
+        $$(".chart-item").forEach((el) => el.classList.remove("active"));
+        btn.classList.add("active");
+        showChart(chart);
+      });
+      chartList.appendChild(btn);
+      if (isActive) showChart(chart);
+    });
+
+    if (!activeFile || !charts.some((c) => c.file === activeFile)) {
+      showChart(charts[0]);
+      const first = chartList.querySelector(".chart-item");
+      if (first) first.classList.add("active");
+    }
+  }
