@@ -38,3 +38,27 @@ def api_status():
         import json
         summary = json.loads(summary_path.read_text(encoding='utf-8'))
     return jsonify({'models_ready': models_ok, 'charts': charts, 'summary': summary, 'datasets': list_datasets()})
+@app.post('/api/analyze')
+def api_analyze():
+    payload = request.get_json(silent=True) or {}
+    dataset_id = payload.get('dataset_id')
+    try:
+        result = run_full_analysis(dataset_id=dataset_id)
+        return jsonify({'ok': True, 'logs': result['logs'], 'summary': result['summary'], 'charts': result.get('charts') or _available_charts()})
+    except Exception as exc:
+        return (jsonify({'ok': False, 'error': str(exc), 'trace': traceback.format_exc()}), 500)
+
+@app.post('/api/predict')
+def api_predict():
+    payload = request.get_json(silent=True) or {}
+    if load_predictors() is None:
+        return (jsonify({'ok': False, 'error': 'Nincsenek betanított modellek. Először futtasd az elemzést.'}), 400)
+    try:
+        pred = predict_student(payload)
+        return jsonify({'ok': True, 'prediction': pred})
+    except Exception as exc:
+        return (jsonify({'ok': False, 'error': str(exc)}), 400)
+
+@app.get('/results/<path:filename>')
+def results_file(filename: str):
+    return send_from_directory(RESULTS_DIR, filename)
