@@ -172,3 +172,81 @@
       if (first) first.classList.add("active");
     }
   }
+
+   function renderCharts(charts) {
+    allCharts = charts || [];
+    if (!allCharts.some((c) => c.group === activeGroup) && activeGroup !== "Összes") {
+      activeGroup = "Összes";
+    }
+    renderFilters();
+    renderChartList();
+  }
+
+  function renderStats(summary) {
+    if (!summary) {
+      statsEl.hidden = true;
+      return;
+    }
+    const bestReg = summary.best_regression || {};
+    const bestClf = summary.best_classification || {};
+    const work = summary.work_dual_summary || {};
+    const dual = work.dualis || {};
+    const nonDual = work.dolgozik_nem_dualis || {};
+
+    statsEl.hidden = false;
+    statsEl.innerHTML = `
+      <div class="stat"><span class="label">Hallgatók</span><span class="value">${summary.n_students ?? "–"}</span></div>
+      <div class="stat"><span class="label">Átlag-modell</span><span class="value">${bestReg.name_hu || bestReg.name || "–"}</span></div>
+      <div class="stat"><span class="label">Magyarázóerő</span><span class="value">${bestReg.r2 != null ? Number(bestReg.r2).toFixed(2) : "–"}</span></div>
+      <div class="stat"><span class="label">Bukás-modell F1</span><span class="value">${bestClf.f1 != null ? Number(bestClf.f1).toFixed(2) : "–"}</span></div>
+      <div class="stat"><span class="label">Duális átlag</span><span class="value">${dual.atlag_mean != null ? Number(dual.atlag_mean).toFixed(2) : "–"}</span></div>
+      <div class="stat"><span class="label">Nem duális dolgozó</span><span class="value">${nonDual.atlag_mean != null ? Number(nonDual.atlag_mean).toFixed(2) : "–"}</span></div>
+    `;
+  }
+
+  function renderLogs(lines) {
+    logIntro.textContent = "Az elemzés lefutott. Röviden, lépésről lépésre:";
+    logEl.innerHTML = "";
+    (lines || []).forEach((line) => {
+      const li = document.createElement("li");
+      li.textContent = line;
+      logEl.appendChild(li);
+    });
+  }
+
+  async function refreshStatus() {
+    const res = await fetch("/api/status");
+    const data = await res.json();
+    renderCharts(data.charts || []);
+    renderStats(data.summary);
+  }
+
+  $("#run-analysis").addEventListener("click", async () => {
+    const btn = $("#run-analysis");
+    btn.disabled = true;
+    logIntro.textContent = "Az elemzés fut… ez eltarthat fél percig.";
+    logEl.innerHTML = "<li>Modellek tanítása és ábrák készítése folyamatban.</li>";
+    toast("Elemzés indult");
+
+    try {
+      const res = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dataset_id: selectedDatasetId() }),
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || "Ismeretlen hiba");
+
+      renderLogs(data.logs || []);
+      renderCharts(data.charts || []);
+      renderStats(data.summary);
+      toast("Elemzés kész");
+      switchPanel("charts");
+    } catch (err) {
+      logIntro.textContent = "Valami nem sikerült.";
+      logEl.innerHTML = `<li>${err.message || err}</li>`;
+      toast("Hiba az elemzésben");
+    } finally {
+      btn.disabled = false;
+    }
+  });
