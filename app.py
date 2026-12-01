@@ -16,3 +16,25 @@ RESULTS_DIR = ROOT / 'results'
 HOST = '127.0.0.1'
 PORT = 5000
 URL = f'http://{HOST}:{PORT}'
+
+def _available_charts():
+    if not RESULTS_DIR.exists():
+        return []
+    available = {p.name for p in RESULTS_DIR.glob('*.png')}
+    return [c for c in CHART_CATALOG if c['file'] in available]
+app = Flask(__name__, template_folder=str(ROOT / 'templates'), static_folder=str(ROOT / 'static'))
+
+@app.get('/')
+def index():
+    return render_template('index.html', szakok=SZAKOK, datasets=list_datasets())
+
+@app.get('/api/status')
+def api_status():
+    models_ok = load_predictors() is not None
+    charts = _available_charts()
+    summary = None
+    summary_path = RESULTS_DIR / 'osszefoglalo.json'
+    if summary_path.exists():
+        import json
+        summary = json.loads(summary_path.read_text(encoding='utf-8'))
+    return jsonify({'models_ready': models_ok, 'charts': charts, 'summary': summary, 'datasets': list_datasets()})
