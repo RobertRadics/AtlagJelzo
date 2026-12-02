@@ -1,0 +1,100 @@
+[
+  {
+    "file": "02_celvaltozok_eloszlas.png",
+    "group": "Kezdd itt",
+    "title": "Milyenek az átlagok?",
+    "blurb": "Először ezt nézd meg.",
+    "explain": "Bal oldalon látszik, hányas átlagok a leggyakoribbak. Jobb oldalon: hányan vannak gyenge, közepes vagy jeles szinten."
+  },
+  {
+    "file": "03_tanulasi_orak_vs_atlag.png",
+    "group": "Kezdd itt",
+    "title": "Több tanulás = jobb átlag?",
+    "blurb": "Egyszerű összefüggés.",
+    "explain": "Minden pont egy diák. Ha jobbra van (többet tanul), általában feljebb van (jobb az átlaga). A szín csak a jelenlétet mutatja."
+  },
+  {
+    "file": "01_korrelacio_heatmap.png",
+    "group": "Kezdd itt",
+    "title": "Mi jár együtt mivel?",
+    "blurb": "Színes táblázat.",
+    "explain": "Pirosabb = együtt nőnek. Kékebb = fordítva mozognak. Keress rá a „Tanulmányi átlag” sorra: azok a fontos tényezők."
+  },
+  {
+    "file": "13_munka_dualis_atlag.png",
+    "group": "Munka és duális",
+    "title": "Dolgozni vagy duálisan tanulni?",
+    "blurb": "Három csoport összevetése.",
+    "explain": "Balra az átlag, jobbra a tanulási idő. A „Dolgozik, nem duális” csoportnál gyakran kevesebb a tanulás – a munka elveszi az időt."
+  },
+  {
+    "file": "14_jelenlet_dualis.png",
+    "group": "Munka és duális",
+    "title": "Kinek kötelező bejárni?",
+    "blurb": "Jelenlét és bukásveszély.",
+    "explain": "Duálisnál kötelező az előadás, ezért náluk magasabb a jelenlét. Jobbra az látszik, melyik csoportnál gyakoribb a bukásveszély."
+  },
+  {
+    "file": "06_regresszio_feature_importance.png",
+    "group": "Átlag tippelése",
+    "title": "Mi dönt az átlagról?",
+    "blurb": "A legfontosabb tényezők.",
+    "explain": "Minél hosszabb a sáv, annál jobban befolyásolja az átlagot. Tipikusan a tanulás és a házi készítés számít sokat."
+  },
+  {
+    "file": "04_regresszio_osszehasonlitas.png",
+    "group": "Átlag tippelése",
+    "title": "Melyik tippelő a legjobb?",
+    "blurb": "Modellek versenye.",
+    "explain": "Balra: magyarázóerő (1 közelében jobb). Jobbra: átlagos hiba (kisebb jobb). A magasabb bal oldali oszlop általában a nyertes."
+  },
+  {
+    "file": "05_regresszio_pred_vs_actual.png",
+    "group": "Átlag tippelése",
+    "title": "Eltalálja a tippeket?",
+    "blurb": "Pontok a vonal mentén.",
+    "explain": "A piros szaggatott vonal a tökéletes tipp. Ha a pontok közel vannak hozzá, a program jól tippel."
+  },
+  {
+    "file": "10_osztalyozas_feature_importance.png",
+    "group": "Bukásveszély",
+    "title": "Mi jelzi a bukásveszélyt?",
+    "blurb": "Figyelmeztető jelek.",
+    "explain": "Ezek a tényezők segítenek eldönteni, van-e bukásveszély. Nem csak a jelenlét számít."
+  },
+  {
+    "file": "07_osztalyozas_osszehasonlitas.png",
+    "group": "Bukásveszély",
+    "title": "Melyik modell ismeri fel jobban?",
+    "blurb": "Három mérőszám.",
+    "explain": "Mindhárom oszlopnál a magasabb a jobb. Azt mutatja, mennyire megbízhatóan ismeri fel a veszélyes helyzeteket."
+  },
+  {
+    "file": "08_confusion_matrix.png",
+    "group": "Bukásveszély",
+    "title": "Hol téved a program?",
+    "blurb": "Helyes / téves tippek.",
+    "explain": "Átlós mezők = eltalálta. A másik két mező = tévedett (riasztott feleslegesen, vagy elnézett egy veszélyes esetet)."
+  },
+  {
+    "file": "09_roc_gorbe.png",
+    "group": "Bukásveszély",
+    "title": "Mennyire választja szét a diákokat?",
+    "blurb": "Görbe a bal felső sarok felé.",
+    "explain": "Minél jobban „felkúszik” a görbe balra-fel, annál ügyesebben választja szét a veszélyes és nem veszélyes eseteket."
+  },
+  {
+    "file": "11_klaszter_k_valasztas.png",
+    "group": "Diákcsoportok",
+    "title": "Hány csoport legyen?",
+    "blurb": "Automatikus választás.",
+    "explain": "A program több lehetőséget kipróbál. A szaggatott vonal mutatja, hány csoportra bontotta a diákokat."
+  },
+  {
+    "file": "12_klaszterek_pca.png",
+    "group": "Diákcsoportok",
+    "title": "Kik hasonlítanak egymásra?",
+    "blurb": "Színes pontfelhő.",
+    "explain": "Egy szín = egy csoport. A közeli pontok hasonló habitusú diákok (tanulás, munka, stressz stb. alapján)."
+  }
+]

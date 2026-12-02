@@ -1,0 +1,241 @@
+{
+  "dataset": {
+    "id": "adat_1",
+    "file": "hallgatok_altalanos.csv",
+    "title": "Adathalmaz 1",
+    "blurb": "Véletlenszerű hallgatói adatok."
+  },
+  "n_students": 800,
+  "work_dual_summary": {
+    "dolgozik_nem_dualis": {
+      "n": 261,
+      "atlag_mean": 2.16088122605364,
+      "tanulasi_orak_mean": 9.344444444444443,
+      "jelenleti_arany_mean": 0.616992337164751,
+      "bukas_veszely_rate": 0.6819923371647509,
+      "munkaorak_mean": 17.5727969348659
+    },
+    "dualis": {
+      "n": 118,
+      "atlag_mean": 3.4737288135593225,
+      "tanulasi_orak_mean": 11.425423728813561,
+      "jelenleti_arany_mean": 0.9268813559322037,
+      "bukas_veszely_rate": 0.0423728813559322,
+      "munkaorak_mean": 22.080508474576266
+    },
+    "nem_dolgozik": {
+      "n": 421,
+      "atlag_mean": 3.026508313539192,
+      "tanulasi_orak_mean": 14.314964370546319,
+      "jelenleti_arany_mean": 0.6183562945368171,
+      "bukas_veszely_rate": 0.25415676959619954,
+      "munkaorak_mean": 0.0
+    }
+  },
+  "correlation_top_pearson": [
+    {
+      "feature": "tanulasi_orak_hetente",
+      "feature_hu": "Tanulási órák / hét",
+      "r": 0.8079267783463906
+    },
+    {
+      "feature": "stressz_szint",
+      "feature_hu": "Stressz",
+      "r": -0.6056069969579537
+    },
+    {
+      "feature": "munka_vesz_ido_tanulastol",
+      "feature_hu": "Munka elveszi a tanulást",
+      "r": -0.562442929361826
+    },
+    {
+      "feature": "hazi_keszites_arany",
+      "feature_hu": "Házi készítés aránya",
+      "r": 0.5558591085559559
+    },
+    {
+      "feature": "elozo_atlag",
+      "feature_hu": "Előző átlag",
+      "r": 0.5193271216699097
+    },
+    {
+      "feature": "alvas_orak",
+      "feature_hu": "Alvás (óra)",
+      "r": 0.48724316891758707
+    },
+    {
+      "feature": "jelenleti_arany",
+      "feature_hu": "Jelenléti arány",
+      "r": 0.39227981133654205
+    },
+    {
+      "feature": "dualis",
+      "feature_hu": "Duális",
+      "r": 0.34370448332019354
+    }
+  ],
+  "regression": {
+    "LinearRegression": {
+      "r2": 0.9157069839871431,
+      "mae": 0.18288629810100976,
+      "rmse": 0.22579338960329223
+    },
+    "Ridge": {
+      "r2": 0.915720576556531,
+      "mae": 0.18290343626189376,
+      "rmse": 0.22577518384795695
+    },
+    "RandomForest": {
+      "r2": 0.8869060844192818,
+      "mae": 0.21730092502895584,
+      "rmse": 0.26153814971926725
+    },
+    "GradientBoosting": {
+      "r2": 0.8939174671363767,
+      "mae": 0.209916127376678,
+      "rmse": 0.25330126979313333
+    }
+  },
+  "best_regression": {
+    "name": "Ridge",
+    "r2": 0.915720576556531,
+    "name_hu": "Ridge regresszió"
+  },
+  "classification": {
+    "LogisticRegression": {
+      "accuracy": 0.91875,
+      "precision": 0.8947368421052632,
+      "recall": 0.8793103448275862,
+      "f1": 0.8869565217391304,
+      "roc_auc": 0.9781947261663286
+    },
+    "RandomForest": {
+      "accuracy": 0.925,
+      "precision": 0.9107142857142857,
+      "recall": 0.8793103448275862,
+      "f1": 0.8947368421052632,
+      "roc_auc": 0.9770114942528736
+    },
+    "GradientBoosting": {
+      "accuracy": 0.9125,
+      "precision": 0.9074074074074074,
+      "recall": 0.8448275862068966,
+      "f1": 0.875,
+      "roc_auc": 0.9667004732927654
+    }
+  },
+  "best_classification": {
+    "name": "RandomForest",
+    "f1": 0.8947368421052632,
+    "name_hu": "Véletlen erdő"
+  },
+  "clustering": {
+    "k": 3,
+    "silhouette": 0.3417576279974346,
+    "counts": {
+      "0": 261,
+      "1": 421,
+      "2": 118
+    }
+  },
+  "charts": [
+    {
+      "file": "02_celvaltozok_eloszlas.png",
+      "group": "Kezdd itt",
+      "title": "Milyenek az átlagok?",
+      "blurb": "Először ezt nézd meg.",
+      "explain": "Bal oldalon látszik, hányas átlagok a leggyakoribbak. Jobb oldalon: hányan vannak gyenge, közepes vagy jeles szinten."
+    },
+    {
+      "file": "03_tanulasi_orak_vs_atlag.png",
+      "group": "Kezdd itt",
+      "title": "Több tanulás = jobb átlag?",
+      "blurb": "Egyszerű összefüggés.",
+      "explain": "Minden pont egy diák. Ha jobbra van (többet tanul), általában feljebb van (jobb az átlaga). A szín csak a jelenlétet mutatja."
+    },
+    {
+      "file": "01_korrelacio_heatmap.png",
+      "group": "Kezdd itt",
+      "title": "Mi jár együtt mivel?",
+      "blurb": "Színes táblázat.",
+      "explain": "Pirosabb = együtt nőnek. Kékebb = fordítva mozognak. Keress rá a „Tanulmányi átlag” sorra: azok a fontos tényezők."
+    },
+    {
+      "file": "13_munka_dualis_atlag.png",
+      "group": "Munka és duális",
+      "title": "Dolgozni vagy duálisan tanulni?",
+      "blurb": "Három csoport összevetése.",
+      "explain": "Balra az átlag, jobbra a tanulási idő. A „Dolgozik, nem duális” csoportnál gyakran kevesebb a tanulás – a munka elveszi az időt."
+    },
+    {
+      "file": "14_jelenlet_dualis.png",
+      "group": "Munka és duális",
+      "title": "Kinek kötelező bejárni?",
+      "blurb": "Jelenlét és bukásveszély.",
+      "explain": "Duálisnál kötelező az előadás, ezért náluk magasabb a jelenlét. Jobbra az látszik, melyik csoportnál gyakoribb a bukásveszély."
+    },
+    {
+      "file": "06_regresszio_feature_importance.png",
+      "group": "Átlag tippelése",
+      "title": "Mi dönt az átlagról?",
+      "blurb": "A legfontosabb tényezők.",
+      "explain": "Minél hosszabb a sáv, annál jobban befolyásolja az átlagot. Tipikusan a tanulás és a házi készítés számít sokat."
+    },
+    {
+      "file": "04_regresszio_osszehasonlitas.png",
+      "group": "Átlag tippelése",
+      "title": "Melyik tippelő a legjobb?",
+      "blurb": "Modellek versenye.",
+      "explain": "Balra: magyarázóerő (1 közelében jobb). Jobbra: átlagos hiba (kisebb jobb). A magasabb bal oldali oszlop általában a nyertes."
+    },
+    {
+      "file": "05_regresszio_pred_vs_actual.png",
+      "group": "Átlag tippelése",
+      "title": "Eltalálja a tippeket?",
+      "blurb": "Pontok a vonal mentén.",
+      "explain": "A piros szaggatott vonal a tökéletes tipp. Ha a pontok közel vannak hozzá, a program jól tippel."
+    },
+    {
+      "file": "10_osztalyozas_feature_importance.png",
+      "group": "Bukásveszély",
+      "title": "Mi jelzi a bukásveszélyt?",
+      "blurb": "Figyelmeztető jelek.",
+      "explain": "Ezek a tényezők segítenek eldönteni, van-e bukásveszély. Nem csak a jelenlét számít."
+    },
+    {
+      "file": "07_osztalyozas_osszehasonlitas.png",
+      "group": "Bukásveszély",
+      "title": "Melyik modell ismeri fel jobban?",
+      "blurb": "Három mérőszám.",
+      "explain": "Mindhárom oszlopnál a magasabb a jobb. Azt mutatja, mennyire megbízhatóan ismeri fel a veszélyes helyzeteket."
+    },
+    {
+      "file": "08_confusion_matrix.png",
+      "group": "Bukásveszély",
+      "title": "Hol téved a program?",
+      "blurb": "Helyes / téves tippek.",
+      "explain": "Átlós mezők = eltalálta. A másik két mező = tévedett (riasztott feleslegesen, vagy elnézett egy veszélyes esetet)."
+    },
+    {
+      "file": "09_roc_gorbe.png",
+      "group": "Bukásveszély",
+      "title": "Mennyire választja szét a diákokat?",
+      "blurb": "Görbe a bal felső sarok felé.",
+      "explain": "Minél jobban „felkúszik” a görbe balra-fel, annál ügyesebben választja szét a veszélyes és nem veszélyes eseteket."
+    },
+    {
+      "file": "11_klaszter_k_valasztas.png",
+      "group": "Diákcsoportok",
+      "title": "Hány csoport legyen?",
+      "blurb": "Automatikus választás.",
+      "explain": "A program több lehetőséget kipróbál. A szaggatott vonal mutatja, hány csoportra bontotta a diákokat."
+    },
+    {
+      "file": "12_klaszterek_pca.png",
+      "group": "Diákcsoportok",
+      "title": "Kik hasonlítanak egymásra?",
+      "blurb": "Színes pontfelhő.",
+      "explain": "Egy szín = egy csoport. A közeli pontok hasonló habitusú diákok (tanulás, munka, stressz stb. alapján)."
+    }
+  ]
+}
