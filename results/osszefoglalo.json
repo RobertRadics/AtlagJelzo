@@ -1,34 +1,34 @@
 {
   "dataset": {
-    "id": "adat_1",
-    "file": "hallgatok_altalanos.csv",
-    "title": "Adathalmaz 1",
+    "id": "adat_4",
+    "file": "hallgatok_kis_evfolyam.csv",
+    "title": "Adathalmaz 4",
     "blurb": "Véletlenszerű hallgatói adatok."
   },
-  "n_students": 800,
+  "n_students": 350,
   "work_dual_summary": {
     "dolgozik_nem_dualis": {
-      "n": 261,
-      "atlag_mean": 2.16088122605364,
-      "tanulasi_orak_mean": 9.344444444444443,
-      "jelenleti_arany_mean": 0.616992337164751,
-      "bukas_veszely_rate": 0.6819923371647509,
-      "munkaorak_mean": 17.5727969348659
+      "n": 113,
+      "atlag_mean": 2.0676106194690265,
+      "tanulasi_orak_mean": 8.43716814159292,
+      "jelenleti_arany_mean": 0.6174690265486724,
+      "bukas_veszely_rate": 0.7168141592920354,
+      "munkaorak_mean": 17.820353982300887
     },
     "dualis": {
-      "n": 118,
-      "atlag_mean": 3.4737288135593225,
-      "tanulasi_orak_mean": 11.425423728813561,
-      "jelenleti_arany_mean": 0.9268813559322037,
-      "bukas_veszely_rate": 0.0423728813559322,
-      "munkaorak_mean": 22.080508474576266
+      "n": 58,
+      "atlag_mean": 3.620344827586207,
+      "tanulasi_orak_mean": 12.979310344827585,
+      "jelenleti_arany_mean": 0.93,
+      "bukas_veszely_rate": 0.05172413793103448,
+      "munkaorak_mean": 22.906896551724138
     },
     "nem_dolgozik": {
-      "n": 421,
-      "atlag_mean": 3.026508313539192,
-      "tanulasi_orak_mean": 14.314964370546319,
-      "jelenleti_arany_mean": 0.6183562945368171,
-      "bukas_veszely_rate": 0.25415676959619954,
+      "n": 179,
+      "atlag_mean": 3.0281564245810055,
+      "tanulasi_orak_mean": 14.643575418994413,
+      "jelenleti_arany_mean": 0.5915083798882681,
+      "bukas_veszely_rate": 0.26256983240223464,
       "munkaorak_mean": 0.0
     }
   },
@@ -36,106 +36,106 @@
     {
       "feature": "tanulasi_orak_hetente",
       "feature_hu": "Tanulási órák / hét",
-      "r": 0.8079267783463906
+      "r": 0.8351235583490273
     },
     {
       "feature": "stressz_szint",
       "feature_hu": "Stressz",
-      "r": -0.6056069969579537
-    },
-    {
-      "feature": "munka_vesz_ido_tanulastol",
-      "feature_hu": "Munka elveszi a tanulást",
-      "r": -0.562442929361826
-    },
-    {
-      "feature": "hazi_keszites_arany",
-      "feature_hu": "Házi készítés aránya",
-      "r": 0.5558591085559559
+      "r": -0.6026982095858792
     },
     {
       "feature": "elozo_atlag",
       "feature_hu": "Előző átlag",
-      "r": 0.5193271216699097
+      "r": 0.5934336724696897
+    },
+    {
+      "feature": "munka_vesz_ido_tanulastol",
+      "feature_hu": "Munka elveszi a tanulást",
+      "r": -0.5918504074535385
+    },
+    {
+      "feature": "hazi_keszites_arany",
+      "feature_hu": "Házi készítés aránya",
+      "r": 0.5516162661078986
     },
     {
       "feature": "alvas_orak",
       "feature_hu": "Alvás (óra)",
-      "r": 0.48724316891758707
+      "r": 0.5288480341933358
     },
     {
       "feature": "jelenleti_arany",
       "feature_hu": "Jelenléti arány",
-      "r": 0.39227981133654205
+      "r": 0.4399770144533504
     },
     {
       "feature": "dualis",
       "feature_hu": "Duális",
-      "r": 0.34370448332019354
+      "r": 0.4103855783173917
     }
   ],
   "regression": {
     "LinearRegression": {
-      "r2": 0.9157069839871431,
-      "mae": 0.18288629810100976,
-      "rmse": 0.22579338960329223
+      "r2": 0.9219270201317649,
+      "mae": 0.18703132460565283,
+      "rmse": 0.23603855469250326
     },
     "Ridge": {
-      "r2": 0.915720576556531,
-      "mae": 0.18290343626189376,
-      "rmse": 0.22577518384795695
+      "r2": 0.9223417006226977,
+      "mae": 0.18652752286021662,
+      "rmse": 0.23541086696938898
     },
     "RandomForest": {
-      "r2": 0.8869060844192818,
-      "mae": 0.21730092502895584,
-      "rmse": 0.26153814971926725
+      "r2": 0.8750827307353019,
+      "mae": 0.2334922460304228,
+      "rmse": 0.29856837867319097
     },
     "GradientBoosting": {
-      "r2": 0.8939174671363767,
-      "mae": 0.209916127376678,
-      "rmse": 0.25330126979313333
+      "r2": 0.8966079271794609,
+      "mae": 0.21250211164676394,
+      "rmse": 0.2716290345117868
     }
   },
   "best_regression": {
     "name": "Ridge",
-    "r2": 0.915720576556531,
+    "r2": 0.9223417006226977,
     "name_hu": "Ridge regresszió"
   },
   "classification": {
     "LogisticRegression": {
-      "accuracy": 0.91875,
-      "precision": 0.8947368421052632,
-      "recall": 0.8793103448275862,
-      "f1": 0.8869565217391304,
-      "roc_auc": 0.9781947261663286
+      "accuracy": 0.9142857142857143,
+      "precision": 0.8333333333333334,
+      "recall": 0.9615384615384616,
+      "f1": 0.8928571428571429,
+      "roc_auc": 0.9886363636363635
     },
     "RandomForest": {
-      "accuracy": 0.925,
-      "precision": 0.9107142857142857,
-      "recall": 0.8793103448275862,
-      "f1": 0.8947368421052632,
-      "roc_auc": 0.9770114942528736
+      "accuracy": 0.9142857142857143,
+      "precision": 0.8846153846153846,
+      "recall": 0.8846153846153846,
+      "f1": 0.8846153846153846,
+      "roc_auc": 0.9781468531468531
     },
     "GradientBoosting": {
-      "accuracy": 0.9125,
-      "precision": 0.9074074074074074,
-      "recall": 0.8448275862068966,
-      "f1": 0.875,
-      "roc_auc": 0.9667004732927654
+      "accuracy": 0.9,
+      "precision": 0.8518518518518519,
+      "recall": 0.8846153846153846,
+      "f1": 0.8679245283018868,
+      "roc_auc": 0.965034965034965
     }
   },
   "best_classification": {
-    "name": "RandomForest",
-    "f1": 0.8947368421052632,
-    "name_hu": "Véletlen erdő"
+    "name": "LogisticRegression",
+    "f1": 0.8928571428571429,
+    "name_hu": "Logisztikus regresszió"
   },
   "clustering": {
     "k": 3,
-    "silhouette": 0.3417576279974346,
+    "silhouette": 0.3402558881568231,
     "counts": {
-      "0": 261,
-      "1": 421,
-      "2": 118
+      "0": 58,
+      "1": 179,
+      "2": 113
     }
   },
   "charts": [
